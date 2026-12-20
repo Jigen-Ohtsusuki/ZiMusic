@@ -231,7 +231,11 @@ fun SpotifySettings() {
                                     SongImportInfo(
                                         title = track.name,
                                         artist = track.artists.joinToString { it.name },
-                                        album = track.album?.name
+                                        album = track.album?.name,
+                                        artists = track.artists.map { it.name },
+                                        durationMs = track.durationMs.takeIf { it > 0 }?.toLong(),
+                                        explicit = track.explicit,
+                                        isrc = track.isrc
                                     )
                                 }
 
