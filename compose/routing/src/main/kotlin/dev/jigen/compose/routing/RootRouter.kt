@@ -128,7 +128,7 @@ fun ProvideRootRouter(content: @Composable RootRouterOwner.() -> Unit) =
     }
 
 @Composable
-private fun RouteHandler(
+fun RouteHandler(
     child: Route?,
     setChild: (Route?) -> Unit,
     modifier: Modifier = Modifier,

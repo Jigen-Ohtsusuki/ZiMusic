@@ -146,7 +146,7 @@ private fun BoxScope.FloatingActions(
         }
     }
 
-    icon?.let {
+    if (icon != null) {
         onClick?.let {
             transition.AnimatedVisibility(
                 visible = { iconAlwaysVisible || it?.isScrollingDown == false },

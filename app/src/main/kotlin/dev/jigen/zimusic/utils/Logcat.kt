@@ -16,7 +16,6 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.isActive
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -27,6 +26,7 @@ import kotlinx.parcelize.Parceler
 import kotlinx.parcelize.Parcelize
 import java.io.IOException
 import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 private val logcatDateTimeFormat = LocalDateTime.Format {
     date(
@@ -35,7 +35,7 @@ private val logcatDateTimeFormat = LocalDateTime.Format {
             char('-')
             monthNumber()
             char('-')
-            dayOfMonth()
+            day()
         }
     )
 
@@ -158,6 +158,7 @@ fun logcat(): ImmutableList<Logcat> {
     return lines.toList().toImmutableList()
 }
 
+@OptIn(ExperimentalTime::class)
 object InstantParceler : Parceler<Instant> {
     override fun Instant.write(parcel: Parcel, flags: Int) =
         parcel.writeLong(toEpochMilliseconds())

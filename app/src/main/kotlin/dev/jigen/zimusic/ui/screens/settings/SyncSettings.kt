@@ -25,6 +25,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.LinearProgressIndicator
@@ -143,7 +145,7 @@ fun SyncSettings(
                             focusedLabelColor = colorPalette.accent, unfocusedLabelColor = colorPalette.textSecondary,
                             focusedTextColor = colorPalette.text, unfocusedTextColor = colorPalette.text,
                         ),
-                        modifier = Modifier.menuAnchor().fillMaxWidth()
+                        modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth()
                     )
                     ExposedDropdownMenu(expanded = isTitleExpanded, onDismissRequest = { isTitleExpanded = false }, modifier = Modifier.background(colorPalette.background2)) {
                         header.forEachIndexed { index, column ->
@@ -166,7 +168,7 @@ fun SyncSettings(
                             focusedLabelColor = colorPalette.accent, unfocusedLabelColor = colorPalette.textSecondary,
                             focusedTextColor = colorPalette.text, unfocusedTextColor = colorPalette.text,
                         ),
-                        modifier = Modifier.menuAnchor().fillMaxWidth()
+                        modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth()
                     )
                     ExposedDropdownMenu(expanded = isArtistExpanded, onDismissRequest = { isArtistExpanded = false }, modifier = Modifier.background(colorPalette.background2)) {
                         header.forEachIndexed { index, column ->
@@ -190,7 +192,7 @@ fun SyncSettings(
                             focusedLabelColor = colorPalette.accent, unfocusedLabelColor = colorPalette.textSecondary,
                             focusedTextColor = colorPalette.text, unfocusedTextColor = colorPalette.text,
                         ),
-                        modifier = Modifier.menuAnchor().fillMaxWidth()
+                        modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth()
                     )
                     ExposedDropdownMenu(expanded = isAlbumExpanded, onDismissRequest = { isAlbumExpanded = false }, modifier = Modifier.background(colorPalette.background2)) {
                         DropdownMenuItem(text = { Text("None", color = colorPalette.text) }, onClick = {
@@ -331,7 +333,11 @@ fun SyncSettings(
 
     SettingsCategoryScreen(title = stringResource(R.string.sync)) {
         SettingsDescription(text = stringResource(R.string.sync_description))
-        
+
+        SettingsGroup(title = "Spotify Integration") {
+            SpotifySettings()
+        }
+
         SettingsGroup(title = stringResource(R.string.discord_integration)) {
             DiscordSettings(navController = null)
         }
