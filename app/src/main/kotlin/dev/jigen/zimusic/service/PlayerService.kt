@@ -72,7 +72,11 @@ import dev.jigen.core.ui.utils.songBundle
 import dev.jigen.core.ui.utils.streamVolumeFlow
 import dev.jigen.providers.innertube.Innertube
 import dev.jigen.providers.innertube.InvalidHttpCodeException
-import dev.jigen.providers.innertube.NewPipeUtils
+import dev.jigen.providers.innertube.StreamCipher
+import dev.jigen.zimusic.service.sabr.SabrDataSource
+import dev.jigen.zimusic.service.sabr.SabrFormatId
+import dev.jigen.zimusic.service.sabr.SabrSessionStore
+import dev.jigen.zimusic.service.sabr.SabrStreamSession
 import dev.jigen.providers.innertube.models.NavigationEndpoint
 import dev.jigen.providers.innertube.models.PlayerResponse
 import dev.jigen.providers.innertube.models.bodies.PlayerBody
@@ -177,8 +181,8 @@ internal val PlayerResponse.StreamingData.highestQualityFormat: PlayerResponse.S
                 .thenBy { it.mimeType.contains("webm") }
         )
 
-internal fun PlayerResponse.StreamingData.Format.findUrl(videoId: String): String? {
-    return NewPipeUtils.getStreamUrl(this, videoId).getOrNull()
+internal suspend fun PlayerResponse.StreamingData.Format.findUrl(videoId: String): String? {
+    return StreamCipher.getStreamUrl(this, videoId).getOrNull()
 }
 
 @kotlin.OptIn(ExperimentalCoroutinesApi::class)
@@ -1185,7 +1189,7 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
         ): DataSource.Factory = ResolvingDataSource.Factory(
             ConditionalCacheDataSourceFactory(
                 cacheDataSourceFactory = cache.asDataSource,
-                upstreamDataSourceFactory = context.defaultDataSource,
+                upstreamDataSourceFactory = SabrDataSource.Factory(context.defaultDataSource),
                 shouldCache = { !it.isLocal }
             )
         ) { dataSpec ->
@@ -1231,8 +1235,31 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
                         ?: throw Exception("API response was null.")
                     val format = body.streamingData?.highestQualityFormat
                         ?: throw Exception("Could not find a playable audio format in the response.")
-                    val finalUrl = format.findUrl(requestedMediaId)
-                        ?: throw Exception("Failed to generate a playable URL from the selected format.")
+                    val directOrCipherUrl = format.findUrl(requestedMediaId)
+                    val finalUrl = if (directOrCipherUrl != null) {
+                        directOrCipherUrl
+                    } else {
+                        val sabrUrl = body.streamingData?.serverAbrStreamingUrl
+                            ?: throw Exception("Failed to generate a playable URL from the selected format.")
+                        val ustreamerConfig = body.playerConfig?.mediaCommonConfig?.mediaUstreamerRequestConfig?.videoPlaybackUstreamerConfig
+                        SabrSessionStore.put(
+                            requestedMediaId,
+                            SabrStreamSession(
+                                videoId = requestedMediaId,
+                                serverAbrStreamingUrl = sabrUrl,
+                                ustreamerConfigBase64 = ustreamerConfig,
+                                formatId = SabrFormatId(
+                                    itag = format.itag,
+                                    lastModified = format.lastModified ?: 0L
+                                ),
+                                userAgent = body.userAgent,
+                                poToken = StreamCipher.getStreamingPoToken(requestedMediaId),
+                                totalDurationMs = format.approxDurationMs?.toLongOrNull() ?: 0L,
+                                contentLength = format.contentLength
+                            )
+                        )
+                        "sabr://video?videoId=$requestedMediaId&itag=${format.itag}"
+                    }
                     Triple(finalUrl, format.contentLength, body.userAgent)
                 }
 
@@ -1269,9 +1296,14 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
                 maxRetries = 1,
                 printStackTrace = true
             ) { ex ->
-                ex.findCause<InvalidResponseCodeException>()?.responseCode == 403 ||
+                val is403 = ex.findCause<InvalidResponseCodeException>()?.responseCode == 403 ||
                     ex.findCause<ClientRequestException>()?.response?.status?.value == 403 ||
                     ex.findCause<InvalidHttpCodeException>() != null
+                if (is403) {
+                    uriCache.clear()
+                    runBlocking(Dispatchers.IO) { StreamCipher.onStreamRejected() }
+                }
+                is403
             }
             .handleRangeErrors()
             .withFallback(context) { dataSpec ->

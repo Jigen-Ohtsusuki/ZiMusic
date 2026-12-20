@@ -184,6 +184,7 @@ dependencies {
     implementation(projects.providers.lrclib)
     implementation(projects.providers.lyricsplus)
     implementation(projects.providers.spotify)
+    implementation(projects.providers.zemerCipher)
     implementation(projects.core.data)
     implementation(projects.core.ui)
     implementation(libs.ktor.client.cio)

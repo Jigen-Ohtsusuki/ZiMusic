@@ -5,13 +5,14 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class PlayerBody(
-    val context: Context = Context.DefaultAndroid,
+    val context: Context = Context.DefaultVisionOS,
     val videoId: String,
     val playlistId: String? = null,
     val cpn: String? = null,
     val contentCheckOk: String = "true",
     val racyCheckOn: String = "true",
-    val playbackContext: PlaybackContext? = null
+    val playbackContext: PlaybackContext? = null,
+    val serviceIntegrityDimensions: ServiceIntegrityDimensions? = null
 ) {
     @Serializable
     data class PlaybackContext(
@@ -23,4 +24,9 @@ data class PlayerBody(
             val html5Preference: String = "HTML5_PREF_WANTS"
         )
     }
+
+    @Serializable
+    data class ServiceIntegrityDimensions(
+        val poToken: String
+    )
 }

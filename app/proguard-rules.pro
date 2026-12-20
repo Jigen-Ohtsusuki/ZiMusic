@@ -40,7 +40,6 @@
 -dontwarn java.beans.IntrospectionException
 -dontwarn java.beans.Introspector
 -dontwarn java.beans.PropertyDescriptor
--dontwarn org.mozilla.javascript.**
 
 # === Fix for Ktor + OkHttp Internal Crashes in Release ===
 -keep class okhttp3.internal.** { *; }

@@ -502,6 +502,49 @@ class MainApplication : Application(), SingletonImageLoader.Factory, Configurati
         super.onCreate()
 
         Dependencies.init(this)
+        com.zemer.cipher.ZemerCipher.initialize(this, debugLogging = BuildConfig.DEBUG)
+        dev.jigen.providers.innertube.StreamCipher.provider = object : dev.jigen.providers.innertube.StreamCipherProvider {
+            private val poTokenGenerator by lazy { com.zemer.cipher.potoken.PoTokenGenerator() }
+
+            override suspend fun getSignatureTimestamp(): Int? =
+                com.zemer.cipher.CipherDeobfuscator.signatureTimestamp()
+
+            override suspend fun getWebPoTokens(
+                videoId: String,
+                visitorData: String
+            ): dev.jigen.providers.innertube.WebPoTokens? = withContext(Dispatchers.IO) {
+                poTokenGenerator.getWebClientPoToken(videoId, visitorData)?.let { result ->
+                    dev.jigen.providers.innertube.WebPoTokens(
+                        playerRequestPoToken = result.playerRequestPoToken,
+                        streamingDataPoToken = result.streamingDataPoToken
+                    )
+                }
+            }
+
+            override suspend fun deobfuscateStreamUrl(
+                formatUrl: String?,
+                signatureCipher: String?,
+                videoId: String,
+                streamingDataPoToken: String?
+            ): String? {
+                val resolved = when {
+                    !formatUrl.isNullOrBlank() -> formatUrl
+                    !signatureCipher.isNullOrBlank() ->
+                        com.zemer.cipher.CipherDeobfuscator.deobfuscateStreamUrl(signatureCipher, videoId)
+                    else -> null
+                } ?: return null
+                val transformed = com.zemer.cipher.CipherDeobfuscator.transformNParamInUrl(resolved)
+                return if (!streamingDataPoToken.isNullOrBlank()) {
+                    val sep = if ('?' in transformed) "&" else "?"
+                    "$transformed${sep}pot=${android.net.Uri.encode(streamingDataPoToken)}"
+                } else {
+                    transformed
+                }
+            }
+
+            override suspend fun onStreamRejected(): Boolean =
+                com.zemer.cipher.CipherDeobfuscator.onStreamRejected()
+        }
         MonetCompat.enablePaletteCompat()
         ServiceNotifications.createAll()
     }

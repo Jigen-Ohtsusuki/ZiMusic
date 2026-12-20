@@ -167,7 +167,7 @@ data class Context(
             client = Client(
                 clientId = 67,
                 clientName = "WEB_REMIX",
-                clientVersion = "1.20250219.01.00",
+                clientVersion = "1.20260707.12.00",
                 platform = "DESKTOP",
                 userAgent = UserAgents.DESKTOP,
                 referer = "https://music.youtube.com/",
@@ -177,62 +177,14 @@ data class Context(
             )
         )
 
-        val DefaultIOS = Context(
+        val TvSimply = Context(
             client = Client(
-                clientId = 26,
-                clientName = "IOS_MUSIC",
-                clientVersion = "7.25.1",
-                deviceMake = "Apple",
-                deviceModel = "iPhone10,4",
-                osName = "iOS",
-                osVersion = "16.7.7.20H330",
-                acceptHeader = "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-                userAgent = UserAgents.IOS,
-                timeZone = "UTC",
-                utcOffsetMinutes = 0,
-                music = true
-            )
-        )
-
-        val DefaultAndroid = Context(
-            client = Client(
-                clientId = 21,
-                clientName = "ANDROID_MUSIC",
-                clientVersion = "7.24.51",
-                deviceMake = "Samsung",
-                deviceModel = "SM-S908E",
-                osName = "Android",
-                osVersion = "16",
-                platform = "MOBILE",
-                androidSdkVersion = 36,
-                userAgent = UserAgents.ANDROID,
-                timeZone = "UTC",
-                utcOffsetMinutes = 0,
-                music = true
-            )
-        )
-
-        val DefaultTV = Context(
-            client = Client(
-                clientId = 85,
-                clientName = "TVHTML5_SIMPLY_EMBEDDED_PLAYER",
-                clientVersion = "2.0",
+                clientId = 75,
+                clientName = "TVHTML5_SIMPLY",
+                clientVersion = "1.0",
                 platform = "TV",
-                userAgent = UserAgents.TV,
-                referer = "https://www.youtube.com/",
-                timeZone = "UTC",
-                utcOffsetMinutes = 0,
-                music = true
-            )
-        )
-
-        val WebCreator = Context(
-            client = Client(
-                clientId = 62,
-                clientName = "WEB_CREATOR",
-                clientVersion = "1.20241203.01.00",
-                platform = "DESKTOP",
-                userAgent = UserAgents.DESKTOP,
+                userAgent = UserAgents.TV_SIMPLY,
+                referer = "https://music.youtube.com/",
                 timeZone = "UTC",
                 utcOffsetMinutes = 0,
                 music = true
@@ -243,13 +195,13 @@ data class Context(
             client = Client(
                 clientId = 1,
                 clientName = "WEB",
-                clientVersion = "2.20260623.01.00",
+                clientVersion = "2.20260708.00.00",
                 platform = "DESKTOP",
                 userAgent = UserAgents.DESKTOP,
                 referer = "https://www.youtube.com/",
                 timeZone = "UTC",
                 utcOffsetMinutes = 0,
-                music = true
+                music = false
             )
         )
 
@@ -257,14 +209,14 @@ data class Context(
             client = Client(
                 clientId = 28,
                 clientName = "ANDROID_VR",
-                clientVersion = "1.65.10",
+                clientVersion = "1.71.26",
                 deviceMake = "Oculus",
                 deviceModel = "Quest 3",
                 osName = "Android",
                 osVersion = "12L",
                 platform = "MOBILE",
                 androidSdkVersion = 32,
-                userAgent = "com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip",
+                userAgent = "com.google.android.apps.youtube.vr.oculus/1.71.26 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip",
                 timeZone = "UTC",
                 utcOffsetMinutes = 0
             )
@@ -289,32 +241,15 @@ data class Context(
             )
         )
 
-        val YouTubeIOS = Context(
-            client = Client(
-                clientId = 5,
-                clientName = "IOS",
-                clientVersion = "20.11.6",
-                deviceMake = "Apple",
-                deviceModel = "iPhone10,4",
-                osName = "iOS",
-                osVersion = "16.7.7.20H330",
-                acceptHeader = "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-                userAgent = UserAgents.YOUTUBE_IOS,
-                timeZone = "UTC",
-                utcOffsetMinutes = 0,
-                music = false
-            )
-        )
-
         val DefaultVisionOS = Context(
             client = Client(
                 clientId = 101,
                 clientName = "VISIONOS",
-                clientVersion = "0.1",
+                clientVersion = "1.02",
                 deviceMake = "Apple",
-                deviceModel = "RealityDevice14,1",
+                deviceModel = "RealityDevice17,1",
                 osName = "visionOS",
-                osVersion = "1.3.21O771",
+                osVersion = "26.5.23O471",
                 userAgent = UserAgents.VISIONOS,
                 timeZone = "UTC",
                 utcOffsetMinutes = 0,
@@ -337,10 +272,7 @@ val validCountryCodes =
 @Suppress("MaximumLineLength")
 object UserAgents {
     const val DESKTOP = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:141.0) Gecko/20100101 Firefox/141.0"
-    const val ANDROID = "com.google.android.apps.youtube.music/7.24.51 (Linux; U; Android 16; en_US; SM-S908E Build/TP1A.220624.014) gzip"
-    const val IOS = "com.google.ios.youtubemusic/7.25.1 (iPhone10,4; U; CPU iOS 16_7_7 like Mac OS X;)"
     const val YOUTUBE_ANDROID = "com.google.android.youtube/21.03.36(Linux; U; Android 16; en_US; SM-S908E Build/TP1A.220624.014) gzip"
-    const val YOUTUBE_IOS = "com.google.ios.youtube/20.11.6 (iPhone10,4; U; CPU iOS 16_7_7 like Mac OS X;)"
-    const val TV = "Mozilla/5.0 (PlayStation; PlayStation 4/12.02) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.4 Safari/605.1.15"
-    const val VISIONOS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
+    const val TV_SIMPLY = "Mozilla/5.0 (ChromiumStylePlatform) Cobalt/25.lts.30.1034943-gold (unlike Gecko), Unknown_TV_Unknown_0/Unknown (Unknown, Unknown)"
+    const val VISIONOS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
 }

@@ -9,7 +9,6 @@ agp = "9.5.3"
 
 loggingInterceptor = "5.5.1"
 material = "1.13.1"
-newpipeextractor = "v0.27.2"
 room = "2.8.5"
 media3 = "1.11.1"
 ktor = "3.6.3"
@@ -58,7 +57,6 @@ kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 logging-interceptor = { module = "com.squareup.okhttp3:logging-interceptor", version.ref = "loggingInterceptor" }
 material = { module = "androidx.compose.material:material", version.ref = "material" }
-pipepipeextractor = { module = "com.github.TeamNewPipe:NewPipeExtractor", version.ref = "newpipeextractor" }
 retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "converterGson" }
 room = { module = "androidx.room:room-ktx", version.ref = "room" }
 room_compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
@@ -86,7 +84,6 @@ ktor_client_serialization = { module = "io.ktor:ktor-client-serialization", vers
 ktor_client_websockets = { module = "io.ktor:ktor-client-websockets", version.ref = "ktor" }
 ktor_serialization_json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
 
-rhino = { module = "org.mozilla:rhino", version = "1.9.3" }
 log4j = { module = "org.apache.logging.log4j:log4j-api", version = "2.26.1" }
 slf4j = { module = "org.slf4j:slf4j-api", version = "2.0.20" }
 logback = { module = "com.github.tony19:logback-android", version = "3.0.0" }
