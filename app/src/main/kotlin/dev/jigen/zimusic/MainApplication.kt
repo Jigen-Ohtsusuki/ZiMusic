@@ -495,7 +495,6 @@ class MainApplication : Application(), SingletonImageLoader.Factory, Configurati
                     else it
                 }
                 .penaltyLog()
-                .penaltyDeath()
                 .build()
         )
 

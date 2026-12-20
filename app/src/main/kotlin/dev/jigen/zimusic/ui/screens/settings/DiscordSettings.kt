@@ -32,19 +32,13 @@ fun DiscordSettings(
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        SwitchSettingsEntry(
-            title = stringResource(R.string.enable_discord_rpc),
-            text = stringResource(R.string.discord_connect_description),
-            isChecked = discordRPC,
-            onCheckedChange = {
-                discordRPC = it
-                DiscordPreferences.enableDiscordRPC = it
-            }
-        )
-
         SettingsEntry(
             title = if (isLoggedIn) "Disconnect Discord" else "Connect Discord",
-            text = "Status: $statusText" + (fetchedUser?.username?.let { " ($it)" } ?: ""),
+            text = if (statusText.isNotBlank()) {
+                "Status: $statusText" + (fetchedUser?.username?.let { " ($it)" } ?: "")
+            } else {
+                "Sign in to enable Discord Rich Presence"
+            },
             onClick = {
                 if (isLoggedIn) {
                     DiscordRpcManager.logout()
@@ -53,5 +47,17 @@ fun DiscordSettings(
                 }
             }
         )
+
+        if (isLoggedIn) {
+            SwitchSettingsEntry(
+                title = stringResource(R.string.enable_discord_rpc),
+                text = stringResource(R.string.discord_connect_description),
+                isChecked = discordRPC,
+                onCheckedChange = {
+                    discordRPC = it
+                    DiscordPreferences.enableDiscordRPC = it
+                }
+            )
+        }
     }
 }
