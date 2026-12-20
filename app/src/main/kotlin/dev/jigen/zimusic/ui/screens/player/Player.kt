@@ -3,6 +3,7 @@ package dev.jigen.zimusic.ui.screens.player
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -48,7 +49,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import dev.jigen.zimusic.spotify.SpotifyManager
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -349,6 +352,19 @@ fun Player(
             playerContentState = PlayerContentState.Thumbnail
         }
 
+        val songTitle = metadata?.title?.toString().orEmpty()
+        val songArtist = metadata?.artist?.toString().orEmpty()
+        var canvasUrl by remember(mediaItem?.mediaId) { mutableStateOf<String?>(null) }
+
+        LaunchedEffect(mediaItem?.mediaId, songTitle, songArtist) {
+            if (songTitle.isNotBlank()) {
+                val canvas = SpotifyManager.fetchCanvasForSong(songTitle, songArtist)
+                canvasUrl = canvas?.url
+            } else {
+                canvasUrl = null
+            }
+        }
+
         val bottomBarHeight = 64.dp + horizontalBottomPaddingValues.calculateBottomPadding()
 
         Box(
@@ -361,6 +377,35 @@ fun Player(
                 fallbackColor = colorPalette.background0,
                 modifier = Modifier.fillMaxSize()
             )
+
+            val isCanvasVisible = !canvasUrl.isNullOrBlank() && playerContentState != PlayerContentState.Lyrics
+
+            AnimatedVisibility(
+                visible = isCanvasVisible,
+                enter = fadeIn(animationSpec = tween(durationMillis = 600, easing = EaseInOut)),
+                exit = fadeOut(animationSpec = tween(durationMillis = 500, easing = EaseInOut))
+            ) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    SpotifyCanvasView(
+                        canvasUrl = canvasUrl.orEmpty(),
+                        isPlaying = shouldBePlaying && isCanvasVisible && (layoutState.expanded || layoutState.progress > 0.05f),
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                Brush.verticalGradient(
+                                    colors = listOf(
+                                        Color.Black.copy(alpha = 0.35f),
+                                        Color.Black.copy(alpha = 0.20f),
+                                        Color.Black.copy(alpha = 0.60f)
+                                    )
+                                )
+                            )
+                    )
+                }
+            }
 
             val containerModifier = Modifier
                 .padding(
@@ -409,17 +454,38 @@ fun Player(
                     AnimatedContent(
                         targetState = playerContentState,
                         transitionSpec = {
-                            fadeIn(animationSpec = tween(300)) togetherWith fadeOut(animationSpec = tween(300))
+                            fadeIn(animationSpec = tween(durationMillis = 400, easing = EaseInOut)) togetherWith
+                                fadeOut(animationSpec = tween(durationMillis = 350, easing = EaseInOut))
                         },
                         label = "PlayerContent"
                     ) { state ->
                         when (state) {
                             PlayerContentState.Thumbnail -> {
-                                Thumbnail(
-                                    onTap = { /* Buttons below handle this now */ },
-                                    onDoubleTap = { newLikedAt -> likedAt = newLikedAt },
-                                    likedAt = currentLikedAt
-                                )
+                                AnimatedContent(
+                                    targetState = canvasUrl.isNullOrBlank(),
+                                    transitionSpec = {
+                                        fadeIn(animationSpec = tween(durationMillis = 500, easing = EaseInOut)) togetherWith
+                                            fadeOut(animationSpec = tween(durationMillis = 450, easing = EaseInOut))
+                                    },
+                                    label = "ThumbnailCanvasSwitch"
+                                ) { showThumbnail ->
+                                    if (showThumbnail) {
+                                        Thumbnail(
+                                            onTap = { /* Buttons below handle this now */ },
+                                            onDoubleTap = { newLikedAt -> likedAt = newLikedAt },
+                                            likedAt = currentLikedAt
+                                        )
+                                    } else {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .onSwipe(
+                                                    onSwipeLeft = { binder?.player?.forceSeekToNext() },
+                                                    onSwipeRight = { binder?.player?.forceSeekToPrevious(seekToStart = false) }
+                                                )
+                                        )
+                                    }
+                                }
                             }
                             PlayerContentState.Lyrics -> {
                                 if (currentMediaItem != null) {
@@ -470,17 +536,38 @@ fun Player(
                     AnimatedContent(
                         targetState = playerContentState,
                         transitionSpec = {
-                            fadeIn(animationSpec = tween(200)) togetherWith fadeOut(animationSpec = tween(200))
+                            fadeIn(animationSpec = tween(durationMillis = 400, easing = EaseInOut)) togetherWith
+                                fadeOut(animationSpec = tween(durationMillis = 350, easing = EaseInOut))
                         },
                         label = "PlayerContent"
                     ) { state ->
                         when (state) {
                             PlayerContentState.Thumbnail -> {
-                                Thumbnail(
-                                    onTap = { /* Buttons below handle this now */ },
-                                    onDoubleTap = { newLikedAt -> likedAt = newLikedAt },
-                                    likedAt = currentLikedAt
-                                )
+                                AnimatedContent(
+                                    targetState = canvasUrl.isNullOrBlank(),
+                                    transitionSpec = {
+                                        fadeIn(animationSpec = tween(durationMillis = 500, easing = EaseInOut)) togetherWith
+                                            fadeOut(animationSpec = tween(durationMillis = 450, easing = EaseInOut))
+                                    },
+                                    label = "ThumbnailCanvasSwitch"
+                                ) { showThumbnail ->
+                                    if (showThumbnail) {
+                                        Thumbnail(
+                                            onTap = { /* Buttons below handle this now */ },
+                                            onDoubleTap = { newLikedAt -> likedAt = newLikedAt },
+                                            likedAt = currentLikedAt
+                                        )
+                                    } else {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .onSwipe(
+                                                    onSwipeLeft = { binder?.player?.forceSeekToNext() },
+                                                    onSwipeRight = { binder?.player?.forceSeekToPrevious(seekToStart = false) }
+                                                )
+                                        )
+                                    }
+                                }
                             }
                             PlayerContentState.Lyrics -> {
                                 if (currentMediaItem != null) {

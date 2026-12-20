@@ -44,6 +44,7 @@ val searchResultRoute = Route1<String>("searchResultRoute")
 val searchRoute = Route1<String>("searchRoute")
 val settingsRoute = Route0("settingsRoute")
 val discordLoginRoute = Route0("discordLoginRoute")
+val spotifyLoginRoute = Route0("spotifyLoginRoute")
 
 @Composable
 fun RouteHandlerScope.GlobalRoutes() {
@@ -77,6 +78,10 @@ fun RouteHandlerScope.GlobalRoutes() {
 
     discordLoginRoute {
         dev.jigen.zimusic.ui.screens.settings.DiscordLoginScreen()
+    }
+
+    spotifyLoginRoute {
+        dev.jigen.zimusic.ui.screens.settings.SpotifyLoginScreen()
     }
 
     searchRoute { initialTextInput ->
